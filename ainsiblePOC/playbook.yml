@@ -1,0 +1,22 @@
+- hosts: targets
+  become: true
+
+  roles:
+    - systemd_exporter
+    - vmagent
+    - role: prometheus.prometheus.node_exporter
+      vars:
+        node_exporter_web_listen_address: "{{ ansible_host }}:9100"
+    - role: andreswebs.promtail
+      vars:
+        promtail_loki_url: "http://192.168.33.16:9428/insert"
+        promtail_label_origin: "{{ inventory_hostname }}"
+        promtail_scrape_configs:
+          - job_name: system
+            static_configs:
+              - targets: ["localhost"]
+                labels:
+                  job: varlogs
+                  host: "{{ inventory_hostname }}"
+                  __path__: /var/log/*log
+

@@ -1,0 +1,28 @@
+- name: Create vmagent config directory
+  file:
+    path: /etc/vmagent
+    state: directory
+    mode: '0755'
+  become: yes
+
+- name: Deploy vmagent config
+  template:
+    src: vmagent.yml.j2
+    dest: /etc/vmagent/vmagent.yml
+    mode: '0644'
+    force: yes
+  become: yes
+
+- name: Run vmagent Docker container
+  community.docker.docker_container:
+    name: vmagent
+    image: victoriametrics/vmagent:v1.124.0
+    restart_policy: always
+    state: started
+    command: >
+      -remoteWrite.url=http://192.168.33.13:8428/api/v1/write -promscrape.config=/etc/vmagent/vmagent.yml
+    volumes:
+      - "/etc/vmagent/vmagent.yml:/etc/vmagent/vmagent.yml:ro"
+    network_mode: host
+  become: yes
+

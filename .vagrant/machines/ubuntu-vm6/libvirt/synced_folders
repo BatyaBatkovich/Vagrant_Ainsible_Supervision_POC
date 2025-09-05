@@ -1,0 +1,1 @@
+{"rsync":{"/vagrant-qemu":{"guestpath":"/vagrant-qemu","hostpath":"/home/lucas/vagrant-qemu","disabled":false,"__vagrantfile":true,"owner":"vagrant","group":"vagrant"}}}

@@ -1,0 +1,43 @@
+---
+- name: Install dependencies
+  apt:
+    name:
+      - wget
+      - tar
+    state: present
+    update_cache: yes
+
+- name: Download systemd_exporter
+  get_url:
+    url: "https://github.com/povilasv/systemd_exporter/releases/download/v0.4.0/systemd_exporter-0.4.0.linux-amd64.tar.gz"
+    dest: /tmp/systemd_exporter.tar.gz
+
+- name: Extract systemd_exporter
+  unarchive:
+    src: /tmp/systemd_exporter.tar.gz
+    dest: /usr/local/bin/
+    remote_src: yes
+    extra_opts: [--strip-components=1]
+
+- name: Create systemd unit for systemd_exporter
+  copy:
+    dest: /etc/systemd/system/systemd_exporter.service
+    content: |
+      [Unit]
+      Description=systemd exporter for Prometheus
+      After=network.target
+
+      [Service]
+      ExecStart=/usr/local/bin/systemd_exporter --web.listen-address=":9558"
+      Restart=always
+      User=nobody
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Enable and start systemd_exporter
+  systemd:
+    name: systemd_exporter
+    enabled: yes
+    state: started
+
